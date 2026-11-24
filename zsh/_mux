@@ -1,0 +1,3 @@
+#compdef mux
+# Sessions and commands.
+(( CURRENT == 2 )) && compadd -- restart kill setup $(mux names 2>/dev/null)

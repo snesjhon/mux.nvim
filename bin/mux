@@ -1,0 +1,5 @@
+#!/usr/bin/env -S nvim -l
+-- `mux --help` lists the commands (see lua/mux/main.lua). `mux setup` links this
+-- file onto PATH; it finds the plugin's Lua through the link.
+vim.opt.rtp:prepend(vim.fs.dirname(vim.fs.dirname(vim.uv.fs_realpath(_G.arg[0]))))
+require("mux.main").main(vim.list_slice(_G.arg, 1))
