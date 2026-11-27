@@ -27,7 +27,7 @@ For zsh completion, add the plugin's `zsh` folder to `fpath`:
 
 ## Config
 
-`~/.config/mux/config.lua` (or `$MUX_CONFIG`). A `config.local.lua` next to it is merged in by session name, for sessions you keep out of a shared config. It can be a link to a file in another repo.
+`~/.config/mux/config.lua` (or `$MUX_CONFIG`). A `config.local.lua` next to it is merged in by session name, for sessions you keep out of a shared config. It can be a link to a file in another repo. Without any sessions (no config yet), mux has one, `main`, with a single shell in your home folder.
 
 ```lua
 return {
@@ -83,7 +83,7 @@ Inside nvim, `:Mux <command>` runs the same commands.
 
 ## Session sources
 
-A source is a Lua module with a `sessions(configured)` function. mux calls it every time it lists sessions, passing the configured sessions, and adds the sessions it returns (same fields as in the config). A configured session wins over a source's session of the same name. A source that errors is skipped with a warning, so a broken plugin never stops mux.
+A source is a Lua module with a `sessions(configured)` function. mux calls it every time it lists sessions, passing the configured sessions, and adds the sessions it returns (same fields as in the config). A configured session wins over a source's session of the same name. A source that isn't installed is skipped quietly, and one that errors is skipped with a warning, so a broken plugin never stops mux.
 
 ```lua
 sources = { ["rig.source"] = "~/Developer/rig.nvim" },

@@ -33,14 +33,18 @@ end
 
 -- The configured sessions plus the ones each source adds. Read fresh each
 -- time: sessions can come and go while a server runs. A configured session
--- wins over a source's of the same name, and a source that fails is skipped
--- with a warning, so a broken plugin never stops mux.
+-- wins over a source's of the same name. A source that isn't installed is
+-- skipped quietly, and one that fails is skipped with a warning, so a broken
+-- plugin never stops mux. With no sessions at all (no config yet), there is
+-- one, main, in the home folder, so plain `mux` still drops you into a shell.
 function M.sessions()
   local cfg = require("mux.config").get()
   local all = vim.deepcopy(cfg.sessions)
   for mod in pairs(cfg.sources) do
     local ok, extra = pcall(function() return require(mod).sessions(cfg.sessions) end)
-    if ok and type(extra) == "table" then
+    if not ok and tostring(extra):find("module '" .. mod .. "' not found", 1, true) then
+      -- Not installed (or its folder isn't there): nothing to add.
+    elseif ok and type(extra) == "table" then
       for name, s in pairs(extra) do
         s.tabs = s.tabs or { "shell" }
         if not all[name] then all[name] = s end
@@ -51,6 +55,7 @@ function M.sessions()
       warn(("mux: source %s skipped: %s"):format(mod, why))
     end
   end
+  if next(all) == nil then all.main = { path = "~", default = true, tabs = { "shell" } } end
   return all
 end
 
